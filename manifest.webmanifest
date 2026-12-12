@@ -1,0 +1,33 @@
+{
+  "id": "taqsi",
+  "name": "طقسي — حالة الطقس",
+  "short_name": "طقسي",
+  "description": "حالة الطقس وتوقعات الساعات والأيام لأحياء ومدن السعودية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1226",
+  "theme_color": "#0a1226",
+  "categories": ["weather", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "طقس موقعي الآن",
+      "short_name": "موقعي",
+      "url": "./index.html?action=locate",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "اختيار منطقة",
+      "short_name": "منطقة",
+      "url": "./index.html?action=pick",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
