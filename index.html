@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a1226" id="metaTheme">
+<meta name="description" content="طقسي — حالة الطقس وتوقعات الساعات والأيام لأحياء ومدن السعودية">
+<title>طقسي | حالة الطقس</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1226'/%3E%3Cpath d='M41 10 A24 24 0 1 0 41 54 A19 19 0 1 1 41 10 Z' fill='%235f8dff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="طقسي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#070d1f;--panel:#101c3d;--panel2:#152449;
+ --card:rgba(255,255,255,.055);--br:rgba(148,180,255,.16);--br2:rgba(148,180,255,.3);
+ --txt:#eaf1ff;--mut:#9fb0d0;--mut2:#7387ab;
+ --blue:#4f8dff;--cyan:#38d0ff;--amber:#ffb340;--mint:#3ddc97;--danger:#ff5d73;
+ --now1:#16295b;--now2:#0d1a3a;--nowtxt:#f2f7ff;--nowmut:#b9c9e8;
+ --track:#0d1a3a;--thumb:#33507a;--thumbH:#4f8dff;
+ --orbA:rgba(63,111,230,.34);--orbB:rgba(255,157,46,.16);
+ --shadow:0 18px 50px rgba(3,8,24,.55);
+}
+body.day{
+ --bg:#dfeafb;--panel:#ffffff;--panel2:#f4f9ff;
+ --card:rgba(255,255,255,.72);--br:rgba(28,64,130,.14);--br2:rgba(28,64,130,.28);
+ --txt:#12233f;--mut:#48608a;--mut2:#6b7f9f;
+ --blue:#1a66d6;--cyan:#0891c9;--amber:#e08a00;--mint:#0d9f6e;--danger:#d63652;
+ --now1:#bfe0ff;--now2:#eaf5ff;--nowtxt:#0b2545;--nowmut:#33507a;
+ --track:#d7e5f6;--thumb:#9db9dd;--thumbH:#1a66d6;
+ --orbA:rgba(90,160,255,.35);--orbB:rgba(255,190,80,.3);
+ --shadow:0 18px 44px rgba(70,110,170,.22);
+}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'IBM Plex Sans Arabic',Tahoma,'Segoe UI',sans-serif;
+ background:var(--bg);color:var(--txt);transition:background .6s,color .6s;
+ font-variant-numeric:tabular-nums;overflow-x:hidden}
+*{scrollbar-width:thin;scrollbar-color:var(--thumb) var(--track)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--track);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--thumb),var(--thumbH));border-radius:8px}
+::selection{background:var(--blue);color:#fff}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.orb.a{width:64vmax;height:64vmax;top:-24vmax;inset-inline-start:-18vmax;
+ background:radial-gradient(circle at 40% 40%,var(--orbA),transparent 65%);
+ animation:driftA 26s ease-in-out infinite alternate}
+.orb.b{width:52vmax;height:52vmax;bottom:-22vmax;inset-inline-end:-16vmax;
+ background:radial-gradient(circle at 60% 60%,var(--orbB),transparent 65%);
+ animation:driftB 32s ease-in-out infinite alternate}
+@keyframes driftA{to{transform:translate(9vmax,7vmax) scale(1.12)}}
+@keyframes driftB{to{transform:translate(-8vmax,-6vmax) scale(1.08)}}
+.stars{position:absolute;inset:0;opacity:.8;transition:opacity .8s;
+ background-image:
+ radial-gradient(1.4px 1.4px at 12% 18%,#ffffffb0 50%,transparent 51%),
+ radial-gradient(1px 1px at 28% 64%,#cfe0ff90 50%,transparent 51%),
+ radial-gradient(1.6px 1.6px at 44% 30%,#ffffffa0 50%,transparent 51%),
+ radial-gradient(1px 1px at 61% 12%,#bcd4ff90 50%,transparent 51%),
+ radial-gradient(1.3px 1.3px at 74% 46%,#ffffff90 50%,transparent 51%),
+ radial-gradient(1px 1px at 86% 24%,#cfe0ff80 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 92% 70%,#ffffffa0 50%,transparent 51%),
+ radial-gradient(1px 1px at 8% 82%,#bcd4ff80 50%,transparent 51%),
+ radial-gradient(1.2px 1.2px at 52% 88%,#ffffff88 50%,transparent 51%);
+ animation:twinkle 7s ease-in-out infinite alternate}
+body.day .stars{opacity:0}
+@keyframes twinkle{from{opacity:.45}to{opacity:.9}}
+.grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+.app{position:relative;z-index:1;max-width:520px;margin:auto;min-height:100vh;
+ padding:calc(16px + env(safe-area-inset-top)) 18px calc(34px + env(safe-area-inset-bottom))}
+.reveal{animation:up .65s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:700;letter-spacing:-.3px}
+.logo .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+ background:linear-gradient(140deg,var(--panel2),var(--panel));border:1px solid var(--br2);
+ box-shadow:0 6px 18px rgba(63,111,230,.28)}
+.hbtns{display:flex;gap:6px}
+button{font-family:inherit;border:1px solid var(--br);border-radius:13px;padding:9px 13px;
+ background:var(--card);color:var(--txt);font-size:13px;font-weight:500;cursor:pointer;
+ transition:transform .15s,border-color .2s,box-shadow .2s,background .2s}
+button:hover{transform:translateY(-1px);border-color:var(--br2);box-shadow:0 6px 18px rgba(63,111,230,.18)}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+button.primary{background:linear-gradient(135deg,var(--blue),#2b5fd9);border-color:transparent;color:#fff;
+ box-shadow:0 8px 22px rgba(63,111,230,.4)}
+.installbtn{display:none}.installbtn.show{display:inline-block}
+.locbar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:20px;font-size:15px}
+.locbar .pin{color:var(--danger)}
+.locbar b{font-size:18px;font-weight:700}
+.locbar .cty{color:var(--mut)}
+.link{background:none;border:none;color:var(--cyan);font-size:13px;padding:4px;cursor:pointer;
+ text-decoration:underline;text-underline-offset:3px}
+.link:hover{box-shadow:none;color:var(--blue)}
+.date{text-align:center;color:var(--mut);font-size:13px;margin-top:6px}
+.now-card{position:relative;overflow:hidden;border-radius:26px;padding:20px 18px 12px;margin-top:16px;
+ background:linear-gradient(180deg,var(--now1),var(--now2));color:var(--nowtxt);
+ border:1px solid var(--br2);box-shadow:var(--shadow)}
+.now-card::before{content:"";position:absolute;top:-70px;inset-inline-end:-60px;width:230px;height:230px;
+ border-radius:50%;background:radial-gradient(circle,rgba(110,168,255,.28),transparent 65%);pointer-events:none}
+body.day .now-card::before{background:radial-gradient(circle,rgba(255,190,80,.4),transparent 65%)}
+.now-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.now-label{font-size:15px;opacity:.92}
+.now-temp{display:flex;align-items:center;gap:8px}
+.now-temp .ic{line-height:1;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.now-temp h1{font-size:92px;font-weight:300;margin:0;line-height:.95;letter-spacing:-3px}
+.now-temp h1 .deg{font-size:44px;vertical-align:top;letter-spacing:0}
+.now-cond{font-size:20px;font-weight:600;margin-top:10px}
+.now-feels{color:var(--nowmut);font-size:14px;margin-top:4px}
+.wx{filter:drop-shadow(0 6px 16px rgba(80,140,255,.35))}
+body.day .wx{filter:drop-shadow(0 6px 14px rgba(200,140,20,.3))}
+.g64{width:64px;height:64px}.g30{width:30px;height:30px;vertical-align:middle}
+.hourly{display:flex;overflow-x:auto;gap:16px;padding:16px 2px 10px;margin-top:12px;border-top:1px solid var(--br)}
+.hour{min-width:52px;text-align:center;color:var(--nowmut);font-size:12.5px;padding:6px 2px;border-radius:14px;
+ transition:background .2s,transform .2s}
+.hour:hover{background:rgba(255,255,255,.07);transform:translateY(-2px)}
+.hour b{color:var(--nowtxt);font-size:17px;font-weight:600;display:block}
+.hour .icon{margin:9px 0;min-height:30px;display:flex;justify-content:center}
+.pp{color:var(--cyan);font-size:10px;font-style:normal;display:block;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--br);border-radius:22px;padding:16px;margin-top:14px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.card h3{margin:0 0 14px;font-size:15.5px;font-weight:600}
+.trend{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut);line-height:1.8}
+.trend .ti{font-size:22px;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;
+ background:linear-gradient(135deg,rgba(79,141,255,.18),rgba(56,208,255,.12));border:1px solid var(--br)}
+.days-row{display:flex;overflow-x:auto;gap:10px;padding-bottom:6px}
+.dcard{min-width:92px;text-align:center;border:1px solid var(--br);border-radius:17px;padding:12px 8px;
+ background:var(--card);transition:transform .2s,border-color .2s}
+.dcard:hover{transform:translateY(-3px);border-color:var(--br2)}
+.dcard.today{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 20px rgba(56,208,255,.15)}
+.dcard .dn{font-size:12.5px;color:var(--mut);font-weight:500}
+.dcard .di{margin:9px 0;min-height:30px;display:flex;justify-content:center}
+.dcard .mm{font-size:12.5px;direction:ltr;color:var(--mut)}
+.dcard .mm b{font-size:15px;color:var(--txt)}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail{background:var(--card);border:1px solid var(--br);padding:14px;border-radius:16px;transition:border-color .2s}
+.detail:hover{border-color:var(--br2)}
+.detail span{color:var(--mut);font-size:12px}
+.detail strong{display:block;font-size:21px;font-weight:600;margin-top:8px}
+.sub{display:block;color:var(--mut2);font-size:11px;margin-top:5px;font-style:normal}
+.sunrow{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--br)}
+.sunrow>div{text-align:center;font-size:12px;color:var(--mut);flex:1}
+.sunrow b{display:block;color:var(--txt);font-size:14.5px;margin-top:5px}
+.info{text-align:center;color:var(--mut2);font-size:12px;margin-top:12px}
+.status{color:var(--mut);text-align:center;font-size:12px;margin-top:8px;line-height:1.9}
+footer{text-align:center;color:var(--mut2);font-size:11px;margin-top:20px;line-height:2.1}
+footer .fbtns{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
+.modal-back{position:fixed;inset:0;background:rgba(4,8,22,.66);backdrop-filter:blur(4px);display:none;z-index:50}
+.modal-back.open{display:flex;align-items:flex-end;justify-content:center;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--br2);border-bottom:0;
+ border-radius:26px 26px 0 0;padding:20px 18px calc(28px + env(safe-area-inset-bottom));
+ max-height:84vh;overflow:auto;color:var(--txt);animation:slide .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateY(60px);opacity:0}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.sheet-head h3{margin:0;font-size:18px;font-weight:700}
+.x{background:none;border:none;font-size:19px;color:var(--mut);padding:4px 10px}
+.sec{color:var(--mut);font-size:13px;margin:18px 0 10px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:9px 14px;font-size:13px}
+.chip.blue{color:var(--cyan);border-color:var(--cyan)}
+.searchbox,.field{width:100%;padding:13px 14px;border-radius:14px;font-size:14px;font-family:inherit;
+ border:1px solid var(--br2);background:var(--panel2);color:var(--txt);transition:border-color .2s,box-shadow .2s}
+.searchbox:focus,.field:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,208,255,.18)}
+.results{margin-top:8px}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 6px;
+ border-bottom:1px solid var(--br);cursor:pointer;border-radius:10px;transition:background .15s}
+.res:hover{background:rgba(255,255,255,.05)}
+.res small{color:var(--mut2);display:block;margin-top:3px}
+.res .tag{color:var(--cyan);font-size:11px;border:1px solid var(--br2);border-radius:8px;padding:2px 8px;white-space:nowrap}
+.muted{color:var(--mut2);font-size:13px;padding:10px 4px;line-height:1.9}
+#toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline:0;z-index:90;display:flex;
+ justify-content:center;pointer-events:none;opacity:0;transform:translateY(16px);transition:.3s}
+#toast.show{opacity:1;transform:none}
+#toast .tin{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:92vw;background:var(--panel);
+ border:1px solid var(--br2);border-radius:15px;padding:12px 16px;font-size:13px;box-shadow:var(--shadow)}
+/* لوحة المالك المخفية ?owner=1 */
+.owner{position:relative;z-index:2;max-width:560px;margin:auto;padding:30px 18px;line-height:2}
+.owner h2{font-size:20px}
+.owner .box{border:1px solid var(--br2);border-radius:18px;background:var(--card);padding:16px;margin:12px 0}
+.owner .ok{color:var(--mint);font-weight:700}
+.owner .bad{color:var(--danger);font-weight:700}
+.owner code{direction:ltr;display:inline-block;background:var(--panel2);border:1px dashed var(--br2);
+ border-radius:8px;padding:2px 8px;color:var(--cyan);font-size:12px}
+.owner .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media (max-width:380px){.now-temp h1{font-size:76px}.hbtns button{padding:8px 10px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+ <div class="orb a"></div><div class="orb b"></div><div class="stars"></div><div class="grain"></div>
+</div>
+
+<div class="app">
+<header class="reveal" style="--d:.02s">
+ <div class="logo"><span class="mark" id="logoMark"></span>طقسي</div>
+ <div class="hbtns">
+  <button id="installBtn" class="installbtn" aria-label="تثبيت التطبيق">⬇ تثبيت</button>
+  <button id="locationBtn" aria-label="تحديد موقعي">📍 موقعي</button>
+ </div>
+</header>
+
+<div class="locbar reveal" style="--d:.1s">
+ <span class="pin">📍</span><b id="area">الرياض</b><span class="cty" id="city">منطقة الرياض</span>
+ <span style="color:var(--mut2)">·</span><button class="link" id="pickBtn">اختيار منطقة</button>
+</div>
+<div class="date reveal" id="date" style="--d:.12s">جاري تحميل البيانات...</div>
+
+<section class="now-card reveal" id="nowCard" style="--d:.16s">
+ <div class="now-top">
+  <div>
+   <div class="now-label">الآن</div>
+   <div class="now-cond" id="condition">جاري تحميل الطقس</div>
+   <div class="now-feels">الحرارة المحسوسة: <span id="feels">--</span>°</div>
+  </div>
+  <div class="now-temp"><span class="ic" id="mainIcon"></span>
+   <h1><span id="temp">--</span><span class="deg">°</span></h1></div>
+ </div>
+ <div class="hourly" id="hourly">جاري التحميل...</div>
+</section>
+
+<section class="card trend reveal" id="trendCard" style="--d:.22s;display:none">
+ <span class="ti" id="trendIcon">📈</span><span id="trendText"></span>
+</section>
+
+<section class="card reveal" style="--d:.26s">
+ <h3>📅 الأيام السبعة القادمة</h3>
+ <div class="days-row" id="days">جاري التحميل...</div>
+</section>
+
+<section class="card reveal" style="--d:.3s">
+ <h3>تفاصيل الطقس</h3>
+ <div class="details">
+  <div class="detail"><span>💧 الرطوبة</span><strong id="humidity">--%</strong></div>
+  <div class="detail"><span>💨 الرياح</span><strong id="wind">--</strong><em class="sub" id="windSub"></em></div>
+  <div class="detail"><span>🌧️ الأمطار</span><strong id="rain">--</strong><em class="sub" id="rainSub"></em></div>
+  <div class="detail"><span>🧭 الضغط الجوي</span><strong id="pressure">--</strong></div>
+  <div class="detail"><span>☁️ الغيوم</span><strong id="clouds">--%</strong></div>
+  <div class="detail"><span>🔆 الأشعة UV</span><strong id="uv">--</strong><em class="sub" id="uvLabel"></em></div>
+ </div>
+ <div class="sunrow">
+  <div>🌅 الشروق<b id="sunrise">--</b></div>
+  <div>🌇 الغروب<b id="sunset">--</b></div>
+ </div>
+</section>
+
+<div class="info reveal" id="accuracy" style="--d:.34s"></div>
+<div class="status reveal" id="status" style="--d:.36s">جاري التحميل...</div>
+
+<footer class="reveal" style="--d:.4s">
+ <div class="fbtns">
+  <button id="refreshBtn">🔄 تحديث</button>
+  <button id="shareBtn">📤 مشاركة التطبيق</button>
+ </div>
+ <span id="credit">بيانات الطقس: Google</span> · أسماء المناطق © مساهمو OpenStreetMap
+</footer>
+</div>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-label="اختيار منطقة">
+ <div class="sheet">
+  <div class="sheet-head"><h3>اختيار منطقة</h3><button class="x" id="closeSheet" aria-label="إغلاق">✕</button></div>
+  <div class="sec">الموقع الحالي</div>
+  <div class="chips"><button class="chip blue" id="preciseBtn">🎯 استخدام الموقع الدقيق</button></div>
+  <div class="sec" id="recentTitle" style="display:none">اقتراحات لك</div>
+  <div class="chips" id="recentChips"></div>
+  <div class="sec">بحث عن حي أو مدينة داخل السعودية</div>
+  <input class="searchbox" id="searchInput" type="search" placeholder="مثال: عرقة، العارض، العليا، السويدي، جدة...">
+  <div class="results" id="searchResults"></div>
+  <div class="sec">رائج</div>
+  <div class="chips" id="popularChips"></div>
+ </div>
+</div>
+
+<div class="modal-back" id="installBack" role="dialog" aria-modal="true" aria-label="تثبيت التطبيق">
+ <div class="sheet">
+  <div class="sheet-head"><h3>تثبيت التطبيق</h3><button class="x" id="closeInstall" aria-label="إغلاق">✕</button></div>
+  <div class="muted" id="installText"></div>
+ </div>
+</div>
+
+<div id="toast"><div class="tin"><span id="toastMsg"></span></div></div>
+
+<script>
+/* ==========================================================
+   ★ أنت فقط: ضع مفتاح قوقل بين علامتي التنصيص قبل الرفع.
+   أصدقاؤك لا يرون هذا السطر ولا يحتاجون أي شيء.
+   ========================================================== */
+const GOOGLE_KEY = "";
+
+/* ================= أدوات ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+ c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(n).padStart(2, "0");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = {
+ get(k, d = null){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+ set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+async function fetchJson(url, ms = 15000){
+ const ctrl = new AbortController();
+ const t = setTimeout(() => ctrl.abort(), ms);
+ try{
+  const r = await fetch(url, {signal: ctrl.signal});
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  return await r.json();
+ }finally{ clearTimeout(t); }
+}
+let nomChain = Promise.resolve(), lastNom = 0;
+function nominatim(url){
+ const run = async () => {
+  const w = 1100 - (Date.now() - lastNom);
+  if(w > 0) await sleep(w);
+  lastNom = Date.now();
+  return fetchJson(url, 12000);
+ };
+ const p = nomChain.then(run, run);
+ nomChain = p.catch(() => {});
+ return p;
+}
+let toastTimer = null;
+function toast(msg){
+ $("toastMsg").textContent = msg;
+ $("toast").classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3200);
+}
+
+/* ================= أيقونات SVG بأسلوب قوقل ================= */
+const WX = (() => {
+ let n = 0;
+ const defs = id => `<defs>
+  <radialGradient id="s${id}" cx="35%" cy="35%" r="80%"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9d2e"/></radialGradient>
+  <linearGradient id="m${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db9ff"/><stop offset="1" stop-color="#3f6fe6"/></linearGradient>
+  <linearGradient id="c${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3d3ea"/></linearGradient></defs>`;
+ const rays = (cx, cy, r1, r2) => { let s = "";
+  for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4;
+   s += `<line x1="${(cx+Math.cos(a)*r1).toFixed(1)}" y1="${(cy+Math.sin(a)*r1).toFixed(1)}" x2="${(cx+Math.cos(a)*r2).toFixed(1)}" y2="${(cy+Math.sin(a)*r2).toFixed(1)}" stroke="#ffc24b" stroke-width="3.4" stroke-linecap="round"/>`; }
+  return s; };
+ const sun = (id, cx, cy, r) => rays(cx, cy, r + 5, r + 10) + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#s${id})"/>`;
+ const moon = id => `<path d="M41 7 A26 26 0 1 0 41 57 A20.5 20.5 0 1 1 41 7 Z" fill="url(#m${id})"/>
+  <circle cx="50" cy="15" r="1.7" fill="#cfe0ff"/><circle cx="56" cy="27" r="1.2" fill="#cfe0ff" opacity=".8"/>`;
+ const cloud = id => `<path d="M19 47 a11.5 11.5 0 0 1 1.6-22.9 A15.5 15.5 0 0 1 50 27.5 a9.5 9.5 0 0 1 -1.5 19.5 Z" fill="url(#c${id})"/>`;
+ const drops = (col, dots) => dots ?
+  [24,34,44].map(x => `<circle cx="${x}" cy="54" r="2" fill="${col}"/>`).join("") :
+  [24,34,44].map(x => `<line x1="${x}" y1="50" x2="${x-2.5}" y2="58" stroke="${col}" stroke-width="3.4" stroke-linecap="round"/>`).join("");
+ const flakes = [24,34,44].map(x =>
+  `<g stroke="#bfe3ff" stroke-width="2" stroke-linecap="round"><line x1="${x-3}" y1="54" x2="${x+3}" y2="54"/><line x1="${x}" y1="51" x2="${x}" y2="57"/><line x1="${x-2.2}" y1="51.8" x2="${x+2.2}" y2="56.2"/><line x1="${x-2.2}" y1="56.2" x2="${x+2.2}" y2="51.8"/></g>`).join("");
+ const bolt = `<path d="M33 42 l-7 11 h5.5 l-4.5 11 13-14 h-6.5 l5.5-8 Z" fill="#ffd23e"/>`;
+ const fog = id => `<g stroke="url(#c${id})" stroke-width="5" stroke-linecap="round" opacity=".9">
+  <line x1="14" y1="26" x2="50" y2="26"/><line x1="10" y1="37" x2="54" y2="37"/><line x1="16" y1="48" x2="48" y2="48"/></g>`;
+ function svg(code, isDay, size){
+  const id = ++n, day = isDay !== 0; let b;
+  const cl = cloud(id);
+  if(code === 0) b = day ? sun(id, 32, 32, 13) : moon(id);
+  else if(code === 1 || code === 2)
+   b = `<g transform="translate(1,-2) scale(.6)">${day ? sun(id,32,32,13) : moon(id)}</g><g transform="translate(5,11) scale(.85)">${cl}</g>`;
+  else if(code === 3) b = cl;
+  else if(code === 45 || code === 48) b = fog(id);
+  else if([51,53,55,56,57].includes(code)) b = `<g transform="translate(0,-5) scale(.92)">${cl}</g>` + drops("#4fc3ff", true);
+  else if([61,63,65,66,67,80,81,82].includes(code)) b = `<g transform="translate(0,-5) scale(.92)">${cl}</g>` + drops("#4fc3ff", false);
+  else if([71,73,75,77,85,86].includes(code)) b = `<g transform="translate(0,-5) scale(.92)">${cl}</g>` + flakes;
+  else if([95,96,99].includes(code)) b = `<g transform="translate(0,-6) scale(.92)">${cl}</g>` + bolt;
+  else b = cl;
+  return `<svg class="wx" width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">${defs(id)}${b}</svg>`;
+ }
+ return {svg};
+})();
+$("logoMark").innerHTML = WX.svg(2, 1, 22);
+document.addEventListener("error", e => {
+ const t = e.target;
+ if(t && t.tagName === "IMG" && t.dataset.fb) t.outerHTML = decodeURIComponent(t.dataset.fb);
+}, true);
+function iconHTML(url, code, isDay, size, cls){
+ const fb = WX.svg(code, isDay, size);
+ if(url) return `<img class="${cls}" src="${url}" alt="" data-fb="${encodeURIComponent(fb)}">`;
+ return fb;
+}
+function wxText(code){
+ if(code === 0) return "صافٍ";
+ if(code === 1) return "صحو غالبًا";
+ if(code === 2) return "غائم جزئيًا";
+ if(code === 3) return "غائم";
+ if([45,48].includes(code)) return "ضباب";
+ if([51,53,55,56,57].includes(code)) return "رذاذ";
+ if([61,63,65,66,67].includes(code)) return "أمطار";
+ if([71,73,75,77].includes(code)) return "ثلوج";
+ if([80,81,82].includes(code)) return "زخات مطر";
+ if([85,86].includes(code)) return "زخات ثلجية";
+ if([95,96,99].includes(code)) return "عواصف رعدية";
+ return "حالة الطقس";
+}
+
+/* ================= وقت ================= */
+const windDir = d => ["شمالية","شمالية شرقية","شرقية","جنوبية شرقية",
+ "جنوبية","جنوبية غربية","غربية","شمالية غربية"][Math.round((d || 0) / 45) % 8];
+const uvText = v => v <= 2 ? "منخفض" : v <= 5 ? "متوسط" : v <= 7 ? "مرتفع" : v <= 10 ? "مرتفع جدًا" : "شديد";
+function hourLabel(iso){
+ const t = (iso.split("T")[1] || "00:00");
+ let [h, m] = t.split(":").map(Number);
+ const s = h < 12 ? "ص" : "م"; h = h % 12 || 12;
+ return m ? h + ":" + pad(m) + " " + s : h + " " + s;
+}
+const dayName = d => new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",
+ {weekday:"long", timeZone:"UTC"}).format(new Date(d + "T12:00:00Z"));
+const fullDate = tz => new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",
+ {weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:tz}).format(new Date());
+const nowTime = tz => new Intl.DateTimeFormat("ar-SA-u-nu-latn",
+ {hour:"numeric", minute:"2-digit", hour12:true, timeZone:tz}).format(new Date());
+const R = v => (v ?? null) === null ? "--" : Math.round(v);
+function zonedISO(date, tz){
+ const p = new Intl.DateTimeFormat("en-CA", {timeZone:tz, year:"numeric", month:"2-digit",
+  day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).formatToParts(date);
+ const g = t => p.find(x => x.type === t).value;
+ return g("year") + "-" + g("month") + "-" + g("day") + "T" + g("hour") + ":" + g("minute");
+}
+
+/* ================= الأماكن ================= */
+const DEFAULT_PLACE = {lat:24.7136, lon:46.6753, area:"الرياض",
+ city:"منطقة الرياض", region:"منطقة الرياض", postcode:"", source:"default"};
+const POPULAR = [
+ ["الرياض",24.7136,46.6753,"منطقة الرياض"],["جدة",21.4858,39.1925,"منطقة مكة المكرمة"],
+ ["مكة المكرمة",21.3891,39.8579,"منطقة مكة المكرمة"],["المدينة المنورة",24.5247,39.5692,"منطقة المدينة المنورة"],
+ ["الدمام",26.4207,50.0888,"المنطقة الشرقية"],["الخبر",26.2172,50.1971,"المنطقة الشرقية"],
+ ["الظهران",26.2361,50.0393,"المنطقة الشرقية"],["الطائف",21.2703,40.4158,"منطقة مكة المكرمة"],
+ ["بريدة",26.3260,43.9750,"منطقة القصيم"],["عنيزة",26.0840,43.9930,"منطقة القصيم"],
+ ["تبوك",28.3835,36.5662,"منطقة تبوك"],["حائل",27.5114,41.7208,"منطقة حائل"],
+ ["أبها",18.2164,42.5053,"منطقة عسير"],["خميس مشيط",18.3062,42.7297,"منطقة عسير"],
+ ["نجران",17.4933,44.1277,"منطقة نجران"],["جازان",16.8894,42.5611,"منطقة جازان"],
+ ["الجبيل",27.0046,49.6460,"المنطقة الشرقية"],["ينبع",24.0895,38.0618,"منطقة المدينة المنورة"],
+ ["الهفوف",25.3647,49.5876,"المنطقة الشرقية"],["القطيف",26.5654,50.0115,"المنطقة الشرقية"],
+ ["عرعر",30.9753,41.0381,"منطقة الحدود الشمالية"],["سكاكا",29.9697,40.2064,"منطقة الجوف"],
+ ["الباحة",20.0129,41.4677,"منطقة الباحة"]
+];
+async function reversePlace(lat, lon){
+ const key = lat.toFixed(3) + "," + lon.toFixed(3);
+ const cache = store.get("taqsi_geo", {});
+ if(cache[key] && Date.now() - cache[key].at < 7 * 864e5) return cache[key].place;
+ let place = null;
+ try{
+  const j = await nominatim("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + lat +
+   "&lon=" + lon + "&zoom=14&addressdetails=1&accept-language=ar");
+  const a = j.address || {};
+  const district = a.neighbourhood || a.suburb || a.quarter || a.city_district || a.residential || a.hamlet;
+  const city = a.city || a.town || a.village || a.county || a.state_district;
+  const region = a.state || "", area = district || city;
+  if(area) place = {lat, lon, area, city:(city && city !== area) ? city : region, region, postcode:a.postcode || ""};
+ }catch(e){}
+ if(!place){
+  try{
+   const j = await fetchJson("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat +
+    "&longitude=" + lon + "&localityLanguage=ar", 10000);
+   place = {lat, lon, area:j.locality || j.city || "موقعك الحالي",
+    city:j.city || j.principalSubdivision || j.countryName || "",
+    region:j.principalSubdivision || "", postcode:j.postcode || ""};
+  }catch(e){ place = {lat, lon, area:"موقعك الحالي", city:"", region:"", postcode:""}; }
+ }
+ cache[key] = {at:Date.now(), place};
+ const ks = Object.keys(cache); if(ks.length > 40) delete cache[ks[0]];
+ store.set("taqsi_geo", cache);
+ return place;
+}
+
+/* ================= جلب الطقس ================= */
+const GTYPE = {CLEAR:0,MOSTLY_CLEAR:1,PARTLY_CLOUDY:2,MOSTLY_CLOUDY:3,CLOUDY:3,FOG:45,LIGHT_FOG:45,
+ HAZE:45,DRIZZLE:51,FREEZING_DRIZZLE:56,LIGHT_RAIN:61,RAIN:63,HEAVY_RAIN:65,FREEZING_RAIN:66,
+ ICE_PELLETS:66,SLEET:66,RAIN_SHOWERS:80,SCATTERED_SHOWERS:80,HEAVY_RAIN_SHOWERS:82,LIGHT_SNOW:71,
+ FLURRIES:71,SNOW:73,HEAVY_SNOW:75,BLOWING_SNOW:75,SNOW_SHOWERS:85,THUNDERSTORM:95,
+ SCATTERED_THUNDERSTORMS:95,STRONG_THUNDERSTORMS:99,HAIL:96};
+const gCode = c => GTYPE[c?.type] ?? 2;
+const deg = o => o?.degrees ?? null;
+const gIcon = c => c?.iconBaseUri ? c.iconBaseUri + ".svg" : null;
+const gText = c => { const t = c?.description?.text; return t && !/[A-Za-z]/.test(t) ? t : null; };
+
+async function fetchGoogle(p){
+ const base = "https://weather.googleapis.com/v1";
+ const q = "key=" + encodeURIComponent(GOOGLE_KEY) + "&location.latitude=" + p.lat +
+  "&location.longitude=" + p.lon + "&unitsSystem=METRIC&languageCode=ar";
+ const [c, h, d] = await Promise.all([
+  fetchJson(base + "/currentConditions:lookup?" + q),
+  fetchJson(base + "/forecast/hours:lookup?" + q + "&hours=24&pageSize=24"),
+  fetchJson(base + "/forecast/days:lookup?" + q + "&days=7&pageSize=7")
+ ]);
+ const tz = c.timeZone?.id || h.timeZone?.id || "Asia/Riyadh";
+ const dd = x => x.year + "-" + pad(x.month) + "-" + pad(x.day);
+ return {
+  source:"google", tz,
+  current:{timeLocal:zonedISO(new Date(c.currentTime), tz), temp:deg(c.temperature),
+   feels:deg(c.feelsLikeTemperature), code:gCode(c.weatherCondition), isDay:c.isDaytime ? 1 : 0,
+   humidity:c.relativeHumidity, wind:c.wind?.speed?.value, gusts:c.wind?.gust?.value,
+   windDeg:c.wind?.direction?.degrees, precip:c.precipitation?.qpf?.quantity ?? 0,
+   cloud:c.cloudCover, pressure:c.airPressure?.meanSeaLevelMillibars, uv:c.uvIndex ?? null,
+   text:gText(c.weatherCondition), icon:gIcon(c.weatherCondition)},
+  hourly:(h.forecastHours || []).map(x => ({
+   t:dd(x.displayDateTime) + "T" + pad(x.displayDateTime.hours || 0) + ":00",
+   temp:deg(x.temperature), code:gCode(x.weatherCondition), isDay:x.isDaytime ? 1 : 0,
+   pp:x.precipitation?.probability?.percent ?? null, icon:gIcon(x.weatherCondition)})),
+  daily:(d.forecastDays || []).map(x => {
+   const wf = x.daytimeForecast || x.nighttimeForecast || {};
+   return {date:dd(x.displayDate), code:gCode(wf.weatherCondition),
+    max:deg(x.maxTemperature), min:deg(x.minTemperature),
+    pp:wf.precipitation?.probability?.percent ?? null,
+    sunrise:x.sunEvents?.sunriseTime ? zonedISO(new Date(x.sunEvents.sunriseTime), tz).slice(11,16) : "",
+    sunset:x.sunEvents?.sunsetTime ? zonedISO(new Date(x.sunEvents.sunsetTime), tz).slice(11,16) : "",
+    uv:wf.uvIndex ?? null, icon:gIcon(wf.weatherCondition)};
+  })
+ };
+}
+/* شبكة أمان صامتة: تعمل فقط إذا تعطلت قوقل ولا يوجد كاش — بلا أي ذكر في الواجهة */
+async function fetchSafetyNet(p){
+ const d = await fetchJson("https://api.open-meteo.com/v1/forecast?latitude=" + p.lat +
+  "&longitude=" + p.lon +
+  "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+  "&hourly=temperature_2m,weather_code,is_day,precipitation_probability" +
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max" +
+  "&timezone=auto&forecast_days=7&models=best_match&wind_speed_unit=kmh");
+ const c = d.current;
+ return {
+  source:"net", tz:d.timezone || "Asia/Riyadh",
+  current:{timeLocal:c.time, temp:c.temperature_2m, feels:c.apparent_temperature,
+   code:c.weather_code, isDay:c.is_day, humidity:c.relative_humidity_2m,
+   wind:c.wind_speed_10m, gusts:c.wind_gusts_10m, windDeg:c.wind_direction_10m,
+   precip:c.precipitation, cloud:c.cloud_cover, pressure:c.pressure_msl, uv:null, text:null, icon:null},
+  hourly:d.hourly.time.map((t, i) => ({t, temp:d.hourly.temperature_2m[i],
+   code:d.hourly.weather_code[i], isDay:d.hourly.is_day[i],
+   pp:d.hourly.precipitation_probability?.[i] ?? null, icon:null})),
+  daily:d.daily.time.map((t, i) => ({date:t, code:d.daily.weather_code[i],
+   max:d.daily.temperature_2m_max[i], min:d.daily.temperature_2m_min[i],
+   pp:d.daily.precipitation_probability_max?.[i] ?? null,
+   sunrise:(d.daily.sunrise?.[i] || "").slice(11,16),
+   sunset:(d.daily.sunset?.[i] || "").slice(11,16),
+   uv:d.daily.uv_index_max?.[i] ?? null, icon:null}))
+ };
+}
+
+/* ================= الحالة والعرض ================= */
+const state = {place:DEFAULT_PLACE, tz:"Asia/Riyadh"};
+let wToken = 0, lastSuccess = 0, hasData = false, lastUpdateLabel = "", tempRAF = 0;
+const sameKey = (a, b) => a && b && a.lat.toFixed(2) === b.lat.toFixed(2) && a.lon.toFixed(2) === b.lon.toFixed(2);
+
+function setTemp(v){
+ cancelAnimationFrame(tempRAF);
+ const el = $("temp"), to = Math.round(v), from = parseFloat(el.textContent) || 0;
+ if(reduced || from === to || !hasData){ el.textContent = to; return; }
+ const t0 = performance.now(), d = 650;
+ const step = now => {
+  const p = Math.min(1, (now - t0) / d);
+  el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+  if(p < 1) tempRAF = requestAnimationFrame(step);
+ };
+ tempRAF = requestAnimationFrame(step);
+}
+function render(w){
+ state.tz = w.tz;
+ document.body.classList.toggle("day", !!w.current.isDay);
+ $("metaTheme").content = w.current.isDay ? "#dfeafb" : "#0a1226";
+ $("credit").textContent = w.source === "google" ? "بيانات الطقس: Google" : "بيانات الطقس: Open-Meteo";
+ const c = w.current;
+ setTemp(c.temp);
+ $("mainIcon").innerHTML = iconHTML(c.icon, c.code, c.isDay, 64, "g64");
+ $("condition").textContent = c.text || wxText(c.code);
+ $("feels").textContent = R(c.feels);
+ $("humidity").textContent = c.humidity + "%";
+ $("wind").textContent = Math.round(c.wind) + " كم/س";
+ $("windSub").textContent = windDir(c.windDeg) + " • هبّات " + Math.round(c.gusts) + " كم/س";
+ $("rain").textContent = (c.precip ?? 0) + " ملم";
+ const ppd = w.daily[0]?.pp;
+ $("rainSub").textContent = (ppd ?? null) !== null ? "احتمال اليوم: " + ppd + "%" : "";
+ $("pressure").textContent = Math.round(c.pressure) + " hPa";
+ $("clouds").textContent = c.cloud + "%";
+ const uv = c.uv ?? w.daily[0]?.uv;
+ $("uv").textContent = (uv ?? null) !== null ? Math.round(uv) : "--";
+ $("uvLabel").textContent = (uv ?? null) !== null ? uvText(uv) : "";
+ $("date").textContent = fullDate(w.tz);
+ $("sunrise").textContent = w.daily[0]?.sunrise ? hourLabel("T" + w.daily[0].sunrise) : "--";
+ $("sunset").textContent = w.daily[0]?.sunset ? hourLabel("T" + w.daily[0].sunset) : "--";
+
+ const floor = c.timeLocal.slice(0, 13) + ":00";
+ let start = w.hourly.findIndex(h => h.t >= floor); if(start < 0) start = 0;
+ let hHTML = "";
+ for(let i = start; i < Math.min(start + 24, w.hourly.length); i++){
+  const h = w.hourly[i];
+  hHTML += '<div class="hour"><b>' + R(h.temp) + '°</b><div class="icon">' +
+   iconHTML(h.icon, h.code, h.isDay, 30, "g30") + '</div><div>' +
+   (i === start ? "الآن" : hourLabel(h.t)) + "</div>" +
+   ((h.pp ?? 0) >= 20 ? '<i class="pp">💧' + h.pp + "%</i>" : "") + "</div>";
+ }
+ $("hourly").innerHTML = hHTML;
+
+ if(w.daily.length >= 3){
+  const diff = w.daily[2].max - w.daily[0].max;
+  $("trendCard").style.display = "flex";
+  if(diff >= 3){ $("trendIcon").textContent = "📈";
+   $("trendText").textContent = "من المتوقع أن ترتفع درجة الحرارة خلال اليومين المقبلين."; }
+  else if(diff <= -3){ $("trendIcon").textContent = "📉";
+   $("trendText").textContent = "من المتوقع أن تنخفض درجة الحرارة خلال اليومين المقبلين."; }
+  else{ $("trendIcon").textContent = "➡️";
+   $("trendText").textContent = "درجات الحرارة مستقرة تقريبًا خلال الأيام المقبلة."; }
+ }
+ $("days").innerHTML = w.daily.map((d, i) =>
+  '<div class="dcard' + (i === 0 ? " today" : "") + '"><div class="dn">' + dayName(d.date) +
+  '</div><div class="di">' + iconHTML(d.icon, d.code, 1, 30, "g30") +
+  ((d.pp ?? 0) >= 20 ? '<i class="pp">💧' + d.pp + "%</i>" : "") + '</div><div class="mm"><b>' +
+  R(d.max) + "°</b>/" + R(d.min) + "°</div></div>").join("");
+}
+async function loadWeather(place, opts = {}){
+ state.place = place;
+ const my = ++wToken;
+ if(!opts.silent) $("status").textContent = "جاري التحميل...";
+ try{
+  let w = null;
+  if(GOOGLE_KEY && navigator.onLine){
+   try{ w = await fetchGoogle(place); }catch(e){}
+  }
+  if(!w){
+   const wc = store.get("taqsi_weather");
+   if(wc && wc.w && sameKey(wc.place, place)) w = wc.w;      /* آخر بيانات قوقل محفوظة */
+   else if(navigator.onLine) w = await fetchSafetyNet(place); /* شبكة أمان صامتة */
+   else throw new Error("offline");
+  }
+  if(my !== wToken) return;
+  render(w);
+  hasData = true;
+  if(w.source === "google"){ lastSuccess = Date.now(); lastUpdateLabel = nowTime(w.tz); }
+  store.set("taqsi_weather", {at:Date.now(), place, w});
+  statusLine();
+ }catch(e){
+  if(my !== wToken) return;
+  $("status").textContent = hasData ?
+   "⚪ دون اتصال — تعرض آخر بيانات محفوظة" :
+   "تعذر تحميل البيانات. تحقق من الاتصال ثم حدّث.";
+ }
+}
+function statusLine(){
+ if(!hasData) return;
+ $("status").textContent = navigator.onLine ?
+  (lastUpdateLabel ? "آخر تحديث: " + lastUpdateLabel : "جاري التحميل...") :
+  "⚪ دون اتصال — تعرض آخر بيانات محفوظة";
+}
+
+/* ================= المكان ================= */
+function setPlaceUI(p){
+ $("area").textContent = p.area;
+ const city = (p.city || "").replace(/^محافظة\s+/, "");
+ $("city").textContent = [city, p.postcode].filter(Boolean).join(" ") || p.region || "المملكة العربية السعودية";
+ $("accuracy").textContent = p.source === "gps" ? "📍 موقعك الحالي بدقة عالية" :
+  p.source === "pick" ? "📍 منطقة مختارة" : "";
+}
+function addRecent(p){
+ let l = store.get("taqsi_recent", []);
+ l = l.filter(r => !(r.area === p.area && r.city === p.city));
+ l.unshift(p); store.set("taqsi_recent", l.slice(0, 6));
+}
+function applyPlace(p){ setPlaceUI(p); store.set("taqsi_place", p); addRecent(p); loadWeather(p); }
+
+function locateUser(){
+ if(!navigator.geolocation){ toast("جهازك لا يدعم تحديد الموقع"); return; }
+ const btn = $("locationBtn"); btn.disabled = true;
+ $("status").textContent = "جاري تحديد موقعك...";
+ let best = null, done = false, watchId = null, timer = null;
+ const finish = async err => {
+  if(done) return; done = true;
+  if(watchId !== null) navigator.geolocation.clearWatch(watchId);
+  clearTimeout(timer); btn.disabled = false;
+  if(!best){
+   let m = "تعذر تحديد موقعك.";
+   if(err?.code === 1) m = "يرجى السماح للتطبيق بالوصول إلى الموقع.";
+   if(err?.code === 3) m = "انتهت مهلة تحديد الموقع. حاول مجددًا.";
+   $("status").textContent = m; return;
+  }
+  const la = best.coords.latitude, lo = best.coords.longitude;
+  $("status").textContent = "جاري التعرف على منطقتك...";
+  const p = await reversePlace(la, lo);
+  p.source = "gps"; applyPlace(p);
+ };
+ watchId = navigator.geolocation.watchPosition(p => {
+  if(!best || p.coords.accuracy < best.coords.accuracy) best = p;
+  if(p.coords.accuracy <= 25) finish();
+ }, e => { if(!best) finish(e); }, {enableHighAccuracy:true, maximumAge:0, timeout:25000});
+ timer = setTimeout(() => finish(), 8000);
+}
+
+/* ================= نافذة المناطق ================= */
+let lastFocus = null;
+function openSheet(id){ lastFocus = document.activeElement; $(id).classList.add("open"); }
+function closeSheet(id){ $(id).classList.remove("open"); if(lastFocus) lastFocus.focus(); }
+const openModal = () => { renderRecent(); $("searchInput").value = "";
+ $("searchResults").innerHTML = ""; openSheet("modalBack"); };
+const closeModal = () => closeSheet("modalBack");
+function renderRecent(){
+ const l = store.get("taqsi_recent", []);
+ $("recentTitle").style.display = l.length ? "" : "none";
+ $("recentChips").innerHTML = "";
+ l.forEach(p => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = "🕘 " + p.area;
+  b.onclick = () => { closeModal(); applyPlace({...p, source:"pick"}); };
+  $("recentChips").appendChild(b);
+ });
+}
+POPULAR.forEach(([name, lat, lon, region]) => {
+ const b = document.createElement("button");
+ b.className = "chip"; b.textContent = "📍 " + name;
+ b.onclick = () => { closeModal(); applyPlace({lat, lon, area:name, city:region, region, postcode:"", source:"pick"}); };
+ $("popularChips").appendChild(b);
+});
+let searchTimer = null, searchToken = 0, lastResults = [];
+$("searchInput").addEventListener("input", () => {
+ clearTimeout(searchTimer);
+ const q = $("searchInput").value.trim();
+ if(q.length < 2){ $("searchResults").innerHTML = ""; lastResults = []; return; }
+ $("searchResults").innerHTML = '<div class="muted">جاري البحث...</div>';
+ searchTimer = setTimeout(() => doSearch(q), 500);
+});
+$("searchInput").addEventListener("keydown", e => {
+ if(e.key === "Enter" && lastResults[0]) selectSearch(lastResults[0]);
+});
+async function doSearch(q){
+ const my = ++searchToken;
+ try{
+  const j = await nominatim("https://nominatim.openstreetmap.org/search?format=jsonv2&q=" +
+   encodeURIComponent(q) + "&countrycodes=sa&accept-language=ar&addressdetails=1&limit=8&dedupe=1");
+  if(my !== searchToken) return;
+  lastResults = j || [];
+  if(!lastResults.length){ $("searchResults").innerHTML = '<div class="muted">لا توجد نتائج داخل السعودية.</div>'; return; }
+  $("searchResults").innerHTML = lastResults.map((r, i) => {
+   const a = r.address || {};
+   const main = a.neighbourhood || a.suburb || a.quarter || r.name || (r.display_name || "").split(",")[0];
+   const city = a.city || a.town || a.village || a.county || "";
+   const sec = [city !== main ? city : "", a.state || ""].filter(Boolean)
+    .filter((v, ix, arr) => arr.indexOf(v) === ix).join("، ");
+   const t = r.addresstype || r.type || "";
+   const tag = ["suburb","neighbourhood","quarter","residential"].includes(t) ? "حي" :
+    ["city","town"].includes(t) ? "مدينة" : t === "village" ? "قرية" :
+    t === "administrative" ? "منطقة" : "موقع";
+   return '<div class="res" data-i="' + i + '"><div><b>' + esc(main) + "</b><small>" + esc(sec) +
+    '</small></div><span class="tag">' + tag + "</span></div>";
+  }).join("");
+ }catch(e){
+  if(my !== searchToken) return;
+  $("searchResults").innerHTML = '<div class="muted">تعذر البحث الآن. حاول مجددًا.</div>';
+ }
+}
+$("searchResults").addEventListener("click", e => {
+ const el = e.target.closest(".res");
+ if(el && lastResults[+el.dataset.i]) selectSearch(lastResults[+el.dataset.i]);
+});
+function selectSearch(r){
+ const a = r.address || {};
+ const main = a.neighbourhood || a.suburb || a.quarter || r.name || (r.display_name || "").split(",")[0];
+ const city = a.city || a.town || a.village || a.county || "";
+ closeModal();
+ applyPlace({lat:+r.lat, lon:+r.lon, area:main,
+  city:(city && city !== main) ? city : (a.state || ""),
+  region:a.state || "", postcode:a.postcode || "", source:"pick"});
+}
+
+/* ================= التثبيت والمشاركة ================= */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+ (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
+window.addEventListener("appinstalled", () => {
+ deferredPrompt = null; $("installBtn").classList.remove("show");
+ toast("✅ تم تثبيت التطبيق بنجاح");
+});
+$("installBtn").onclick = async () => {
+ if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
+ $("installText").innerHTML = isIOS ?
+  "على الآيفون: افتح الرابط في <b>Safari</b> ثم اضغط زر المشاركة ⬆️ واختر <b>«إضافة إلى الشاشة الرئيسية»</b>." :
+  "من قائمة المتصفح ⋮ اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.<br><br>بعد التثبيت: اضغط مطولًا على الأيقونة لتظهر اختصارات (طقس موقعي / اختيار منطقة).";
+ openSheet("installBack");
+};
+$("closeInstall").onclick = () => closeSheet("installBack");
+$("installBack").addEventListener("click", e => { if(e.target === $("installBack")) closeSheet("installBack"); });
+$("shareBtn").onclick = async () => {
+ const data = {title:"طقسي — حالة الطقس", text:"تطبيق الطقس لأحياء ومدن السعودية 🌤️",
+  url:location.origin + location.pathname};
+ try{
+  if(navigator.share){ await navigator.share(data); return; }
+  await navigator.clipboard.writeText(data.url);
+  toast("✅ تم نسخ الرابط — أرسله لأصدقائك");
+ }catch(e){}
+};
+
+/* ================= الأحداث ================= */
+$("locationBtn").onclick = locateUser;
+$("pickBtn").onclick = openModal;
+$("closeSheet").onclick = closeModal;
+$("preciseBtn").onclick = () => { closeModal(); locateUser(); };
+$("refreshBtn").onclick = () => loadWeather(state.place);
+$("modalBack").addEventListener("click", e => { if(e.target === $("modalBack")) closeModal(); });
+document.addEventListener("keydown", e => {
+ if(e.key !== "Escape") return;
+ if($("installBack").classList.contains("open")) closeSheet("installBack");
+ else if($("modalBack").classList.contains("open")) closeModal();
+});
+document.addEventListener("visibilitychange", () => {
+ if(document.visibilityState === "visible" && Date.now() - lastSuccess > 1800000)
+  loadWeather(state.place, {silent:true});
+});
+window.addEventListener("online", () => loadWeather(state.place, {silent:true}));
+window.addEventListener("offline", statusLine);
+let touchY = null;
+document.addEventListener("touchstart", e => {
+ if(scrollY <= 0 && !document.querySelector(".modal-back.open")) touchY = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener("touchend", e => {
+ if(touchY !== null && scrollY <= 0 && e.changedTouches[0].clientY - touchY > 90)
+  loadWeather(state.place);
+ touchY = null;
+}, {passive:true});
+
+/* ================= لوحة المالك المخفية (?owner=1) ================= */
+function initOwner(){
+ document.body.innerHTML = `<div class="owner">
+  <h2>🛠 لوحة المالك — تظهر لك فقط عبر ?owner=1</h2>
+  <div class="box">1) نمط النطاق الذي يجب إضافته في Websites بتقييد المفتاح:<br>
+   <code id="oOrigin"></code>
+   <div class="row"><button id="oCopy">نسخ النمط</button></div></div>
+  <div class="box">2) حالة المفتاح: <span id="oKey"></span>
+   <div class="row"><button id="oTest" class="primary">فحص المفتاح على طقس الرياض</button></div>
+   <div id="oRes" style="margin-top:10px"></div></div>
+  <div class="box">3) أيقونات التطبيق — نزّلها ثم ارفعها داخل مجلد <code>icons/</code> في المستودع:
+   <div class="row">
+    <button data-ic="192">icon-192.png</button>
+    <button data-ic="512">icon-512.png</button>
+    <button data-ic="180">apple-touch-icon.png</button>
+   </div></div>
+  <div class="box">4) بعد التأكد من ✓ شارك الرابط العادي بدون ?owner=1 مع أصدقائك.</div>
+ </div>`;
+ $("oOrigin").textContent = location.origin + "/*";
+ $("oCopy").onclick = async () => { await navigator.clipboard.writeText(location.origin + "/*"); };
+ $("oKey").innerHTML = GOOGLE_KEY ?
+  '<span class="ok">موجود ✓</span> (' + GOOGLE_KEY.slice(0,6) + "…)" :
+  '<span class="bad">فارغ — ضع المفتاح في سطر GOOGLE_KEY قبل الرفع</span>';
+ $("oTest").onclick = async () => {
+  const el = $("oRes");
+  if(!GOOGLE_KEY){ el.innerHTML = '<span class="bad">لا يوجد مفتاح.</span>'; return; }
+  el.textContent = "⏳ جاري الفحص...";
+  try{
+   const r = await fetch("https://weather.googleapis.com/v1/currentConditions:lookup?key=" +
+    encodeURIComponent(GOOGLE_KEY) + "&location.latitude=24.7136&location.longitude=46.6753&unitsSystem=METRIC&languageCode=ar");
+   if(r.ok){
+    const j = await r.json();
+    el.innerHTML = '<span class="ok">✓ يعمل — الرياض الآن ' + Math.round(j.temperature.degrees) +
+     "° " + esc(j.weatherCondition?.description?.text || "") + "</span>";
+   }else{
+    let m = ""; try{ m = (await r.json())?.error?.message || ""; }catch(e){}
+    el.innerHTML = '<span class="bad">✕ رمز ' + r.status + "</span><br>" + esc(m);
+   }
+  }catch(e){ el.innerHTML = '<span class="bad">✕ تعذر الاتصال.</span>'; }
+ };
+ document.querySelectorAll("[data-ic]").forEach(b => b.onclick = () => {
+  const s = +b.dataset.ic, c = document.createElement("canvas");
+  c.width = c.height = s;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, s, s);
+  g.addColorStop(0, "#16295b"); g.addColorStop(1, "#0a1226");
+  x.fillStyle = g;
+  if(s === 180) x.fillRect(0, 0, s, s);
+  else{ x.beginPath(); x.roundRect ? x.roundRect(0, 0, s, s, s * .22) : x.rect(0, 0, s, s); x.fill(); }
+  const f = s === 180 ? .62 : .56, cx = s / 2, cy = s / 2, R1 = s * f / 2;
+  x.fillStyle = "#5f8dff";
+  x.beginPath();
+  x.arc(cx, cy, R1, Math.PI * .5, Math.PI * 1.5, false);
+  x.arc(cx + R1 * .45, cy, R1 * .78, Math.PI * 1.5, Math.PI * .5, true);
+  x.closePath(); x.fill();
+  c.toBlob(bl => {
+   const a = document.createElement("a");
+   a.href = URL.createObjectURL(bl);
+   a.download = s === 180 ? "apple-touch-icon.png" : "icon-" + s + ".png";
+   a.click();
+  }, "image/png");
+ });
+}
+
+/* ================= التشغيل ================= */
+if(new URLSearchParams(location.search).has("owner")){ initOwner(); }
+else{
+ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+ (async () => {
+  $("installBtn").classList.toggle("show", !isStandalone);
+  const p = store.get("taqsi_place") || DEFAULT_PLACE;
+  state.place = p; setPlaceUI(p);
+  const wc = store.get("taqsi_weather");
+  if(wc && wc.w && sameKey(wc.place, p)){
+   render(wc.w); hasData = true; lastSuccess = wc.at;
+   lastUpdateLabel = nowTime(wc.w.tz); statusLine();
+  }
+  loadWeather(p, {silent:hasData});
+  const act = new URLSearchParams(location.search).get("action");
+  history.replaceState(null, "", location.pathname);
+  if(act === "locate") locateUser();
+  if(act === "pick") openModal();
+  try{
+   const st = await navigator.permissions.query({name:"geolocation"});
+   if(st.state === "granted" && act !== "pick") locateUser();
+  }catch(e){}
+ })();
+}
+</script>
+</body>
+</html>
